@@ -8,10 +8,10 @@ const getApiBaseUrl = () => {
   const { protocol, hostname } = window.location;
 
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    return 'http://localhost:5002/api';
+    return 'http://localhost:5000/api';
   }
 
-  return `${protocol}//${hostname}:5002/api`;
+  return `${protocol}//${hostname}:5000/api`;
 };
 
 const API_URL = getApiBaseUrl();
