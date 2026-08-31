@@ -11,10 +11,10 @@ import bookingRoutes from './routes/bookingRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { seedAdmin } from './seed/seedAdmin.js';
 
-dotenv.config({ path: '../.env' });
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -44,14 +44,27 @@ app.use((err, req, res, next) => {
 
 const startServer = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
+    await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000
+    });
     console.log('MongoDB connected successfully');
     await seedAdmin();
-    app.listen(PORT, () => {
+
+    const server = app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
+
+    server.on('error', (error) => {
+      if (error.code === 'EADDRINUSE') {
+        console.error(`Port ${PORT} is already in use. Stop the existing process or change PORT in .env.`);
+        process.exit(1);
+      }
+      console.error('Server error:', error.message);
+      process.exit(1);
+    });
   } catch (error) {
-    console.error('Failed to connect to MongoDB:', error.message);
+    console.error('MongoDB connection failed. Make sure MongoDB is running and MONGO_URI in .env is correct.');
+    console.error(error.message);
     process.exit(1);
   }
 };
